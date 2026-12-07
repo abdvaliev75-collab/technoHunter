@@ -1,0 +1,245 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>TechHunter</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;background:#090a0e;color:#f5f5f7;
+
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+
+ padding:20px 16px 100px;
+
+}
+
+header{display:flex;justify-content:space-between;align-items:center}
+
+h1{font-size:29px;margin:15px 0 5px}
+
+.logo{font-weight:800;color:#70a5ff;font-size:23px}
+
+.sub{color:#92939c;font-size:13px}
+
+.search{
+
+ width:100%;padding:16px;margin:25px 0 15px;
+
+ background:#191b22;border:1px solid #30313a;
+
+ border-radius:17px;color:white;font-size:16px;outline:none
+
+}
+
+.filters{display:flex;gap:9px;overflow-x:auto;padding-bottom:15px}
+
+.filters button{
+
+ background:#1b1d25;color:#aaa;border:0;
+
+ border-radius:20px;padding:11px 17px;white-space:nowrap
+
+}
+
+.filters button.active{background:#397cf6;color:white}
+
+h2{font-size:19px;margin-top:25px}
+
+.stats{display:flex;gap:10px}
+
+.stat{
+
+ flex:1;background:#191b22;padding:15px;border-radius:17px
+
+}
+
+.stat strong{font-size:23px;display:block}
+
+.stat span{font-size:12px;color:#92939c}
+
+.listing{
+
+ background:#191b22;border-radius:19px;
+
+ padding:16px;margin:12px 0;border:1px solid #292b33
+
+}
+
+.top{display:flex;justify-content:space-between}
+
+.price{font-size:21px;font-weight:750}
+
+.old{color:#777;text-decoration:line-through;font-size:13px}
+
+.deal{color:#51d69a;font-size:12px;font-weight:700}
+
+.name{font-size:17px;font-weight:650;margin:13px 0 6px}
+
+.info{color:#999;font-size:13px}
+
+.link{
+
+ display:block;text-align:center;text-decoration:none;
+
+ color:white;background:#3478f6;
+
+ padding:12px;border-radius:13px;margin-top:15px
+
+}
+
+.empty{text-align:center;color:#888;padding:30px}
+
+nav{
+
+ position:fixed;bottom:12px;left:12px;right:12px;
+
+ background:#202127;border:1px solid #393a40;
+
+ border-radius:25px;padding:16px;text-align:center;
+
+ color:#70a5ff;font-weight:650
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div>
+
+  <div class="logo">⌕ TechHunter</div>
+
+  <div class="sub">Охота за выгодной техникой</div>
+
+ </div>
+
+ <div>⚙️</div>
+
+</header>
+
+<h1>Найди дешевле.</h1>
+
+<div class="sub">Выгодные предложения Кыргызстана</div>
+
+<input id="search" class="search"
+
+ placeholder="Поиск iPhone, Samsung..."
+
+ oninput="render()">
+
+<div class="filters">
+
+ <button class="active" onclick="filter('Все',this)">Все</button>
+
+ <button onclick="filter('iPhone',this)">iPhone</button>
+
+ <button onclick="filter('Samsung',this)">Samsung</button>
+
+ <button onclick="filter('Другие',this)">Другие</button>
+
+</div>
+
+<div class="stats">
+
+ <div class="stat"><strong id="count">0</strong><span>Объявлений</span></div>
+
+ <div class="stat"><strong>KG</strong><span>Регион поиска</span></div>
+
+</div>
+
+<h2>Последние предложения</h2>
+
+<div id="list"></div>
+
+<nav>⌕　 TechHunter　 •　 Кыргызстан</nav>
+
+<script>
+
+const items = [
+
+ {name:"iPhone 13 Pro 128GB",price:26000,old:32000,type:"iPhone",city:"Бишкек",url:"https://lalafo.kg/"},
+
+ {name:"iPhone 12 Pro 256GB",price:19000,old:25000,type:"iPhone",city:"Токмок",url:"https://lalafo.kg/"},
+
+ {name:"Samsung S22 Ultra",price:22000,old:28000,type:"Samsung",city:"Бишкек",url:"https://lalafo.kg/"},
+
+ {name:"iPhone 14 Pro 128GB",price:35000,old:42000,type:"iPhone",city:"Ош",url:"https://lalafo.kg/"}
+
+];
+
+let selected="Все";
+
+function filter(type,button){
+
+ selected=type;
+
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+
+ button.classList.add("active");
+
+ render();
+
+}
+
+function render(){
+
+ const q=document.getElementById("search").value.toLowerCase();
+
+ const filtered=items.filter(x=>
+
+ (selected==="Все" || x.type===selected || (selected==="Другие" && x.type!=="iPhone" && x.type!=="Samsung")) &&
+
+ x.name.toLowerCase().includes(q)
+
+ );
+
+ document.getElementById("count").textContent=filtered.length;
+
+ document.getElementById("list").innerHTML=filtered.length?filtered.map(x=>`
+
+ <div class="listing">
+
+  <div class="top">
+
+   <span class="deal">↓ ${Math.round((1-x.price/x.old)*100)}% ниже ориентира</span>
+
+   <span class="old">${x.old.toLocaleString("ru-RU")} сом</span>
+
+  </div>
+
+  <div class="name">${x.name}</div>
+
+  <div class="price">${x.price.toLocaleString("ru-RU")} сом</div>
+
+  <div class="info">📍 ${x.city} · Lalafo</div>
+
+  <a class="link" href="${x.url}" target="_blank">Открыть Lalafo ↗</a>
+
+ </div>`).join(""):'<div class="empty">Ничего не найдено</div>';
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
